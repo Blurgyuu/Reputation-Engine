@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReputaFlow — Clinic Reputation &amp; Growth Engine</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-mark" id="brandMark">R</div>
+        <div>
+          <h1 id="clinicTitle">Lumina MedSpa &amp; Dental</h1>
+          <p class="subtitle">AI Reputation Filter · Weekly Ops Overview · Social Growth</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="status-pill" id="engineBadge">Engine: Zero-Cost Local AI</span>
+        <span class="status-pill active" id="autoReplyBadge">Auto-Reply: ON</span>
+        <button class="btn btn-ghost btn-sm" id="adminToggleBtn">Admin Login</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid" aria-label="Key Metrics">
+      <article class="kpi-card">
+        <span class="kpi-label">Average Rating</span>
+        <strong class="kpi-value" id="kpiRating">—</strong>
+        <span class="kpi-sub" id="kpiTotal">0 total reviews</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Auto-Response Rate</span>
+        <strong class="kpi-value" id="kpiResponse">—</strong>
+        <span class="kpi-sub">Tone-matched replies</span>
+      </article>
+      <article class="kpi-card accent-warn">
+        <span class="kpi-label">Worth Fixing</span>
+        <strong class="kpi-value" id="kpiActionable">—</strong>
+        <span class="kpi-sub">Real operational issues</span>
+      </article>
+      <article class="kpi-card accent-teal">
+        <span class="kpi-label">Noise Filtered Out</span>
+        <strong class="kpi-value" id="kpiNoise">—</strong>
+        <span class="kpi-sub" id="kpiNoiseSub">Personal-taste rants hidden</span>
+      </article>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="reviews" role="tab">1. Reviews &amp; AI Replies</button>
+      <button class="tab" data-tab="overview" role="tab">2. Weekly "What's Worth Fixing"</button>
+      <button class="tab" data-tab="growth" role="tab">3. 5-Star Social &amp; QR Booster</button>
+      <button class="tab admin-only hidden" data-tab="settings" role="tab">4. Settings &amp; AI Key</button>
+    </nav>
+
+    <main>
+      <!-- TAB 1: REVIEWS & AI REPLIES -->
+      <section class="tab-panel active" id="tab-reviews">
+        <div class="panel-card simulator-card admin-only hidden">
+          <div class="panel-head">
+            <div>
+              <h2>Simulate Incoming Google Review</h2>
+              <p class="muted">Test how the AI drafts a reply and separates real fixes from personal-taste complaints.</p>
+            </div>
+            <div class="preset-row">
+              <button class="btn btn-ghost btn-sm" data-preset="wait">Test: Wait-Time Issue</button>
+              <button class="btn btn-ghost btn-sm" data-preset="noise">Test: Petty Complaint</button>
+              <button class="btn btn-ghost btn-sm" data-preset="praise">Test: 5-Star Praise</button>
+            </div>
+          </div>
+          <form id="simForm" class="sim-form">
+            <input type="text" id="simAuthor" placeholder="Patient Name (e.g. Elena S.)" required />
+            <select id="simRating">
+              <option value="5">5 Stars</option>
+              <option value="4">4 Stars</option>
+              <option value="3">3 Stars</option>
+              <option value="2" selected>2 Stars</option>
+              <option value="1">1 Star</option>
+            </select>
+            <input type="text" id="simContent" placeholder="Paste or type a Google review..." required />
+            <button type="submit" class="btn btn-primary" id="simSubmit">Analyze &amp; Draft Reply</button>
+          </form>
+        </div>
+
+        <div class="filter-bar">
+          <button class="filter-pill active" data-filter="all">All Reviews</button>
+          <button class="filter-pill" data-filter="actionable">Actionable Fixes</button>
+          <button class="filter-pill" data-filter="noise">Filtered Noise</button>
+          <button class="filter-pill" data-filter="praise">5-Star Praise</button>
+        </div>
+
+        <div id="reviewsList" class="reviews-list"></div>
+      </section>
+
+      <!-- TAB 2: WEEKLY OVERVIEW -->
+      <section class="tab-panel" id="tab-overview">
+        <div class="overview-grid">
+          <div class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>Weekly "What's Worth Fixing" Overview</h2>
+                <p class="muted">Only verified operational bottlenecks—zero time wasted on personal-taste complaints.</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="copyDigestBtn">Copy Owner Digest</button>
+            </div>
+            <div id="improvementsList" class="stack-list"></div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>Filtered-Out Noise (Personal Taste)</h2>
+                <p class="muted">Already replied to politely on Google, safely excluded from your action list.</p>
+              </div>
+            </div>
+            <div id="noiseList" class="stack-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: SOCIAL GRAPHIC & QR BOOSTER -->
+      <section class="tab-panel" id="tab-growth">
+        <div class="growth-grid">
+          <div class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>5-Star Review-to-Social Card</h2>
+                <p class="muted">Export ready-to-post graphics directly or pair with your Canva Pro templates.</p>
+              </div>
+            </div>
+            <label class="field-label" for="praiseSelect">Choose 5-Star Review</label>
+            <select id="praiseSelect" class="full-input"></select>
+            <div class="canvas-wrap">
+              <canvas id="socialCanvas" width="720" height="720"></canvas>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="downloadCardBtn">Download PNG Graphic</button>
+              <button class="btn btn-ghost" id="copyCaptionBtn">Copy Social Caption</button>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>Front-Desk Google Review QR Booster</h2>
+                <p class="muted">Print and place at checkout so happy patients leave 5-star reviews in 15 seconds.</p>
+              </div>
+            </div>
+            <div class="qr-poster" id="qrPoster">
+              <p class="qr-eyebrow" id="qrClinicName">Lumina MedSpa &amp; Dental</p>
+              <h3>Loved your visit today?</h3>
+              <p class="muted">Scan to leave us a quick Google Review—it takes 15 seconds and helps our team grow.</p>
+              <div class="qr-box">
+                <canvas id="qrCanvas" width="220" height="220"></canvas>
+              </div>
+              <p class="qr-url" id="qrUrlLabel"></p>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="downloadQrBtn">Download QR Poster PNG</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SETTINGS -->
+      <section class="tab-panel" id="tab-settings">
+        <div class="panel-card settings-card">
+          <h2>Clinic &amp; AI Automation Settings</h2>
+          <p class="muted">Runs at $0 on the built-in local AI engine, or connect a Gemini API key for live LLM responses (~$0.0002/review).</p>
+          <form id="settingsForm" class="settings-form">
+            <div class="form-grid">
+              <div>
+                <label class="field-label" for="setClinicName">Clinic / Business Name</label>
+                <input type="text" id="setClinicName" class="full-input" required />
+              </div>
+              <div>
+                <label class="field-label" for="setHandle">Instagram / Social Handle</label>
+                <input type="text" id="setHandle" class="full-input" required />
+              </div>
+              <div>
+                <label class="field-label" for="setTone">AI Reply Tone</label>
+                <select id="setTone" class="full-input">
+                  <option value="Warm & Professional">Warm &amp; Professional</option>
+                  <option value="Luxury Med-Spa">Luxury Med-Spa</option>
+                  <option value="Friendly & Casual">Friendly &amp; Casual</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="setColor">Brand Accent Color</label>
+                <input type="color" id="setColor" class="color-input" />
+              </div>
+              <div class="span-2">
+                <label class="field-label" for="setReviewUrl">Google Review Link (for QR Code)</label>
+                <input type="url" id="setReviewUrl" class="full-input" required />
+              </div>
+              <div class="span-2">
+                <label class="field-label" for="setGeminiKey">Optional Gemini API Key <span id="keyStatus" class="muted"></span></label>
+                <input type="password" id="setGeminiKey" class="full-input" placeholder="Leave blank to use $0 built-in local engine" />
+              </div>
+              <div class="span-2 checkbox-row">
+                <input type="checkbox" id="setAutoReply" />
+                <label for="setAutoReply">Automatically mark AI-drafted replies as posted (Auto-Reply Mode)</label>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary">Save Settings</button>
+              <button type="button" class="btn btn-ghost" id="clearKeyBtn">Clear API Key</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/qr.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
