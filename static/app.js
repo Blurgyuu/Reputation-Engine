@@ -1,4 +1,4 @@
-/* Frontend controller for ReputaFlow Clinic Dashboard (Spanish UI) */
+/* Frontend controller for ReputaFlow SaaS Dashboard */
 
 const PRESETS = {
   dirty: {
@@ -23,6 +23,7 @@ let state = {
   reviews: [],
   overview: null,
   filter: "all",
+  selectedId: null,
   isAdmin: sessionStorage.getItem("reputaflow_admin") === "1",
 };
 
@@ -59,8 +60,14 @@ function stars(n) {
 
 function badgeFor(cat) {
   if (cat === "actionable") return '<span class="badge badge-actionable">Mejora Real</span>';
-  if (cat === "noise") return '<span class="badge badge-noise">Ruido Filtrado (Gusto)</span>';
+  if (cat === "noise") return '<span class="badge badge-noise">Ruido (Gusto)</span>';
   return '<span class="badge badge-praise">Elogio 5★</span>';
+}
+
+function switchTab(tabName) {
+  document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
+  document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${tabName}`));
+  $("#sidebar").classList.remove("open");
 }
 
 function renderAdminVisibility() {
@@ -70,7 +77,7 @@ function renderAdminVisibility() {
   const btn = $("#adminToggleBtn");
   if (btn) btn.textContent = state.isAdmin ? "Salir de Admin" : "Acceso Admin";
   if (!state.isAdmin && $("#tab-settings").classList.contains("active")) {
-    document.querySelector('.tab[data-tab="reviews"]').click();
+    switchTab("reviews");
   }
 }
 
@@ -79,20 +86,16 @@ function applyBrandTheme() {
   if (!s) return;
   document.documentElement.style.setProperty("--brand", s.brand_color || "#0f766e");
   $("#clinicTitle").textContent = s.clinic_name;
+  $("#sidebarClinic").textContent = s.clinic_name;
   $("#brandMark").textContent = s.clinic_name.charAt(0).toUpperCase();
   $("#qrClinicName").textContent = s.clinic_name;
   $("#qrUrlLabel").textContent = s.review_url;
 
-  const autoBadge = $("#autoReplyBadge");
-  autoBadge.textContent = s.auto_reply ? "Auto-Respuesta: ACTIVA" : "Modo Borrador";
-  autoBadge.classList.toggle("active", s.auto_reply);
-
-  const engBadge = $("#engineBadge");
-  engBadge.textContent = s.has_gemini_key ? "Motor: Gemini Flash API" : "Motor: IA Local ($0)";
-  engBadge.classList.toggle("active", s.has_gemini_key);
+  $("#autoReplyBadge").textContent = s.auto_reply ? "Auto-Respuesta: ACTIVA" : "Modo Borrador";
+  $("#engineBadge").textContent = s.has_gemini_key ? "Motor: Gemini Flash API" : "Motor: IA Local ($0)";
 }
 
-function renderKpis() {
+function renderKpisAndAnalytics() {
   const o = state.overview;
   if (!o) return;
   $("#kpiRating").textContent = `${o.avg_rating} ★`;
@@ -100,49 +103,111 @@ function renderKpis() {
   $("#kpiResponse").textContent = `${o.response_rate_pct}%`;
   $("#kpiActionable").textContent = o.actionable_count;
   $("#kpiNoise").textContent = `${o.noise_filtered_pct}%`;
-  $("#kpiNoiseSub").textContent = `${o.noise_count} quejas de gusto filtradas`;
+  $("#kpiNoiseSub").textContent = `${o.noise_count} quejas subjetivas ocultas`;
+
+  // Rating Distribution Bars (Birdeye style)
+  const total = Math.max(state.reviews.length, 1);
+  const counts = [5, 4, 3, 2, 1].map((star) => ({
+    star,
+    count: state.reviews.filter((r) => r.rating === star).length,
+  }));
+  $("#ratingBars").innerHTML = counts
+    .map((c) => {
+      const pct = Math.round((c.count / total) * 100);
+      return `
+        <div class="rbar-row">
+          <span>${c.star} ★</span>
+          <div class="rbar-track"><div class="rbar-fill" style="width:${pct}%"></div></div>
+          <span>${c.count}</span>
+        </div>
+      `;
+    })
+    .join("");
+
+  // AI Signal vs Noise Bar
+  const pPct = Math.round((o.praise_count / total) * 100);
+  const aPct = Math.round((o.actionable_count / total) * 100);
+  const nPct = Math.max(0, 100 - pPct - aPct);
+  $("#triageBreakdown").innerHTML = `
+    <div class="triage-bar">
+      <div class="triage-seg-praise" style="width:${pPct}%"></div>
+      <div class="triage-seg-action" style="width:${aPct}%"></div>
+      <div class="triage-seg-noise" style="width:${nPct}%"></div>
+    </div>
+    <div class="triage-legend">
+      <div class="triage-row"><span><i class="triage-dot" style="background:#10b981"></i>Elogios 5★ (Redes)</span><strong>${o.praise_count}</strong></div>
+      <div class="triage-row"><span><i class="triage-dot" style="background:#f59e0b"></i>Mejoras Reales (Atender)</span><strong>${o.actionable_count}</strong></div>
+      <div class="triage-row"><span><i class="triage-dot" style="background:#94a3b8"></i>Ruido Filtrado (Ignorar)</span><strong>${o.noise_count}</strong></div>
+    </div>
+  `;
 }
 
-function renderReviews() {
-  const list = $("#reviewsList");
+function renderInbox() {
   const filtered = state.reviews.filter((r) => state.filter === "all" || r.category === state.filter);
+  const listEl = $("#inboxList");
+  const detailEl = $("#inboxDetail");
+
   if (!filtered.length) {
-    list.innerHTML = '<div class="panel-card muted">No hay reseñas en este filtro todavía.</div>';
+    listEl.innerHTML = '<div style="padding:20px" class="muted">No hay reseñas en este filtro.</div>';
+    detailEl.innerHTML = '<p class="muted">Selecciona otra categoría para inspeccionar reseñas.</p>';
     return;
   }
 
-  list.innerHTML = filtered
+  if (!filtered.some((r) => r.id === state.selectedId)) {
+    state.selectedId = filtered[0].id;
+  }
+
+  listEl.innerHTML = filtered
     .map(
       (r) => `
-      <article class="review-card" data-id="${r.id}">
-        <div class="review-top">
-          <div>
-            <span class="review-author">${escapeHtml(r.author)}</span>
-            <span class="stars">${stars(r.rating)}</span>
-            <span class="review-date">${escapeHtml(r.created_at)}</span>
-          </div>
-          <div>${badgeFor(r.category)}</div>
+      <div class="inbox-row ${r.id === state.selectedId ? "selected" : ""}" data-select-id="${r.id}">
+        <div class="inbox-row-top">
+          <span class="inbox-author"><span class="g-badge">G</span>${escapeHtml(r.author)}</span>
+          <span class="stars">${stars(r.rating)}</span>
         </div>
-        <p class="review-text">"${escapeHtml(r.content)}"</p>
-        <div class="filter-note">
-          <strong>Clasificación IA (${escapeHtml(r.issue_area)}):</strong> ${escapeHtml(r.filter_reason)}
-          ${r.suggested_fix ? `<br><strong>Solución Sugerida:</strong> ${escapeHtml(r.suggested_fix)}` : ""}
+        <div class="inbox-snippet">${escapeHtml(r.content)}</div>
+        <div class="inbox-meta">
+          <span>${escapeHtml(r.created_at)}</span>
+          ${badgeFor(r.category)}
         </div>
-        <div class="reply-box">
-          <div class="reply-header">
-            <span>Respuesta Pública IA (${r.reply_status === "posted" ? "Publicada en Google" : "Borrador — Por aprobar"})</span>
-          </div>
-          <textarea class="reply-textarea" id="reply-${r.id}">${escapeHtml(r.ai_reply)}</textarea>
-          <div class="btn-row">
-            <button class="btn btn-primary btn-sm save-reply-btn" data-id="${r.id}" data-status="posted">
-              ${r.reply_status === "posted" ? "Actualizar Respuesta" : "Aprobar y Publicar"}
-            </button>
-          </div>
-        </div>
-      </article>
+      </div>
     `
     )
     .join("");
+
+  const active = filtered.find((r) => r.id === state.selectedId) || filtered[0];
+  const noteClass =
+    active.category === "noise" ? "is-noise" : active.category === "praise" ? "is-praise" : "";
+
+  detailEl.innerHTML = `
+    <div class="review-top" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <div>
+        <strong style="font-size:18px;">${escapeHtml(active.author)}</strong>
+        <span class="stars" style="margin-left:8px;">${stars(active.rating)}</span>
+        <span class="muted" style="margin-left:8px;">${escapeHtml(active.created_at)} · Google Maps</span>
+      </div>
+      <div>${badgeFor(active.category)}</div>
+    </div>
+
+    <div class="detail-quote">"${escapeHtml(active.content)}"</div>
+
+    <div class="filter-note ${noteClass}">
+      <strong>Diagnóstico IA (${escapeHtml(active.issue_area)}):</strong> ${escapeHtml(active.filter_reason)}
+      ${active.suggested_fix ? `<br><br><strong>Solución Sugerida:</strong> ${escapeHtml(active.suggested_fix)}` : ""}
+    </div>
+
+    <div class="reply-box">
+      <div class="reply-header">
+        <span>Respuesta Pública IA (${active.reply_status === "posted" ? "Publicada en Google" : "Borrador — Por aprobar"})</span>
+      </div>
+      <textarea class="reply-textarea" id="reply-${active.id}">${escapeHtml(active.ai_reply)}</textarea>
+      <div class="btn-row">
+        <button class="btn btn-primary btn-sm save-reply-btn" data-id="${active.id}">
+          ${active.reply_status === "posted" ? "Actualizar Respuesta" : "Aprobar y Publicar"}
+        </button>
+      </div>
+    </div>
+  `;
 }
 
 function renderOverview() {
@@ -251,9 +316,7 @@ function renderGrowthTab() {
     .map((r) => `<option value="${r.id}">${escapeHtml(r.author)} (${r.rating}★) — ${escapeHtml(r.content.slice(0, 48))}...</option>`)
     .join("");
 
-  if (praiseReviews.length) {
-    drawSocialCard(praiseReviews[0]);
-  }
+  if (praiseReviews.length) drawSocialCard(praiseReviews[0]);
   if (state.settings && typeof window.renderQrToCanvas === "function") {
     window.renderQrToCanvas($("#qrCanvas"), state.settings.review_url, "#0f172a");
   }
@@ -274,8 +337,8 @@ function renderSettingsForm() {
 function renderAll() {
   renderAdminVisibility();
   applyBrandTheme();
-  renderKpis();
-  renderReviews();
+  renderKpisAndAnalytics();
+  renderInbox();
   renderOverview();
   renderGrowthTab();
   renderSettingsForm();
@@ -289,22 +352,31 @@ async function loadDashboard() {
   renderAll();
 }
 
-document.querySelectorAll(".tab").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
-    document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
-    btn.classList.add("active");
-    $(`#tab-${btn.dataset.tab}`).classList.add("active");
-  });
+// Navigation & Events
+document.querySelectorAll(".nav-item").forEach((btn) => {
+  btn.addEventListener("click", () => switchTab(btn.dataset.tab));
 });
+
+$("#menuToggle").addEventListener("click", () => {
+  $("#sidebar").classList.toggle("open");
+});
+
+$("#quickGoGrowthBtn").addEventListener("click", () => switchTab("growth"));
 
 document.querySelectorAll(".filter-pill").forEach((pill) => {
   pill.addEventListener("click", () => {
     document.querySelectorAll(".filter-pill").forEach((p) => p.classList.remove("active"));
     pill.classList.add("active");
     state.filter = pill.dataset.filter;
-    renderReviews();
+    renderInbox();
   });
+});
+
+$("#inboxList").addEventListener("click", (e) => {
+  const row = e.target.closest("[data-select-id]");
+  if (!row) return;
+  state.selectedId = Number(row.dataset.selectId);
+  renderInbox();
 });
 
 document.querySelectorAll("[data-preset]").forEach((btn) => {
@@ -332,6 +404,7 @@ $("#simForm").addEventListener("submit", async (e) => {
     });
     state.reviews.unshift(res.review);
     state.overview = res.overview;
+    state.selectedId = res.review.id;
     $("#simForm").reset();
     renderAll();
     showToast(`Analizado (${res.engine_used}): ${res.review.issue_area}`);
@@ -343,7 +416,7 @@ $("#simForm").addEventListener("submit", async (e) => {
   }
 });
 
-$("#reviewsList").addEventListener("click", async (e) => {
+$("#inboxDetail").addEventListener("click", async (e) => {
   const btn = e.target.closest(".save-reply-btn");
   if (!btn) return;
   const id = Number(btn.dataset.id);
@@ -391,7 +464,7 @@ $("#downloadQrBtn").addEventListener("click", () => {
   showToast("¡Código QR descargado!");
 });
 
-$("#copyDigestBtn").addEventListener("click", async () => {
+async function copyDigest() {
   const o = state.overview;
   const lines = [
     `${state.settings.clinic_name} — Resumen Semanal de Reputación`,
@@ -402,7 +475,10 @@ $("#copyDigestBtn").addEventListener("click", async () => {
   ];
   await navigator.clipboard.writeText(lines.join("\n"));
   showToast("¡Resumen semanal copiado!");
-});
+}
+
+$("#copyDigestBtn").addEventListener("click", copyDigest);
+$("#quickCopyDigestBtn").addEventListener("click", copyDigest);
 
 $("#settingsForm").addEventListener("submit", async (e) => {
   e.preventDefault();

@@ -3,64 +3,130 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ReputaFlow — Gestión de Reputación y Crecimiento</title>
+  <title>ReputaFlow — Plataforma de Reputación Clínica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="brand-group">
-        <div class="brand-mark" id="brandMark">R</div>
-        <div>
-          <h1 id="clinicTitle">Lumina MedSpa &amp; Dental</h1>
-          <p class="subtitle">Filtro IA de Reseñas · Resumen Operativo Semanal · Crecimiento en Redes</p>
+  <div class="saas-layout">
+    <!-- SIDEBAR (Birdeye / Podium style) -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark" id="brandMark">L</div>
+        <div class="brand-text">
+          <span class="brand-product">ReputaFlow</span>
+          <span class="brand-clinic" id="sidebarClinic">Lumina MedSpa &amp; Dental</span>
         </div>
       </div>
-      <div class="topbar-actions">
-        <span class="status-pill" id="engineBadge">Motor: IA Local ($0)</span>
-        <span class="status-pill active" id="autoReplyBadge">Auto-Respuesta: ACTIVA</span>
-        <button class="btn btn-ghost btn-sm" id="adminToggleBtn">Acceso Admin</button>
+
+      <nav class="side-nav" role="tablist" aria-label="Navegación Principal">
+        <button class="nav-item active" data-tab="reviews" role="tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Bandeja de Reseñas</span>
+        </button>
+        <button class="nav-item" data-tab="overview" role="tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+          <span>Qué Mejorar (IA)</span>
+        </button>
+        <button class="nav-item" data-tab="growth" role="tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span>Marketing 5★ y QR</span>
+        </button>
+        <button class="nav-item admin-only hidden" data-tab="settings" role="tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Ajustes y API (Admin)</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-status">
+          <span class="dot-live"></span>
+          <span id="autoReplyBadge">Auto-Respuesta: ACTIVA</span>
+        </div>
+        <div class="sidebar-engine" id="engineBadge">Motor: IA Local ($0)</div>
+        <button class="btn-sidebar" id="adminToggleBtn">Acceso Admin</button>
       </div>
-    </header>
+    </aside>
 
-    <section class="kpi-grid" aria-label="Métricas Clave">
-      <article class="kpi-card">
-        <span class="kpi-label">Calificación Promedio</span>
-        <strong class="kpi-value" id="kpiRating">—</strong>
-        <span class="kpi-sub" id="kpiTotal">0 reseñas totales</span>
-      </article>
-      <article class="kpi-card">
-        <span class="kpi-label">Tasa de Respuesta</span>
-        <strong class="kpi-value" id="kpiResponse">—</strong>
-        <span class="kpi-sub">Respuestas automáticas</span>
-      </article>
-      <article class="kpi-card accent-warn">
-        <span class="kpi-label">Vale la Pena Revisar</span>
-        <strong class="kpi-value" id="kpiActionable">—</strong>
-        <span class="kpi-sub">Fallas operativas reales</span>
-      </article>
-      <article class="kpi-card accent-teal">
-        <span class="kpi-label">Ruido Filtrado</span>
-        <strong class="kpi-value" id="kpiNoise">—</strong>
-        <span class="kpi-sub" id="kpiNoiseSub">Quejas de gusto personal ocultas</span>
-      </article>
-    </section>
+    <!-- MAIN WORKSPACE -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-btn" id="menuToggle" aria-label="Abrir menú">☰</button>
+          <div>
+            <h1 id="clinicTitle">Lumina MedSpa &amp; Dental</h1>
+            <p class="subtitle">Filtro IA de Google Reseñas · Diagnóstico Semanal · Contenido 5★</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="btn btn-ghost btn-sm" id="quickCopyDigestBtn">Copiar Resumen</button>
+          <button class="btn btn-primary btn-sm" id="quickGoGrowthBtn">Crear Tarjeta 5★</button>
+        </div>
+      </header>
 
-    <nav class="tabs" role="tablist">
-      <button class="tab active" data-tab="reviews" role="tab">1. Reseñas y Respuestas IA</button>
-      <button class="tab" data-tab="overview" role="tab">2. Resumen Semanal (Qué Mejorar)</button>
-      <button class="tab" data-tab="growth" role="tab">3. Tarjetas 5★ y QR</button>
-      <button class="tab admin-only hidden" data-tab="settings" role="tab">4. Ajustes y Clave IA</button>
-    </nav>
+      <!-- KPI ROW -->
+      <section class="kpi-grid" aria-label="Métricas Clave">
+        <article class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Calificación Promedio</span>
+            <span class="kpi-chip chip-gold">Google</span>
+          </div>
+          <strong class="kpi-value" id="kpiRating">—</strong>
+          <span class="kpi-sub" id="kpiTotal">0 reseñas totales</span>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Tasa de Respuesta</span>
+            <span class="kpi-chip chip-green">IA Auto</span>
+          </div>
+          <strong class="kpi-value" id="kpiResponse">—</strong>
+          <span class="kpi-sub">Respuestas tono clínica</span>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Vale la Pena Revisar</span>
+            <span class="kpi-chip chip-amber">Acción</span>
+          </div>
+          <strong class="kpi-value" id="kpiActionable">—</strong>
+          <span class="kpi-sub">Fallas operativas reales</span>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Ruido Filtrado</span>
+            <span class="kpi-chip chip-teal">Ahorro</span>
+          </div>
+          <strong class="kpi-value" id="kpiNoise">—</strong>
+          <span class="kpi-sub" id="kpiNoiseSub">Quejas subjetivas ocultas</span>
+        </article>
+      </section>
 
-    <main>
-      <!-- TAB 1: RESEÑAS Y RESPUESTAS IA -->
+      <!-- ANALYTICS STRIP (Rating Distribution + AI Triage Breakdown) -->
+      <section class="analytics-strip">
+        <div class="panel-card compact-card">
+          <div class="card-title-row">
+            <h2>Distribución de Estrellas</h2>
+            <span class="muted">Últimas reseñas</span>
+          </div>
+          <div id="ratingBars" class="rating-bars"></div>
+        </div>
+        <div class="panel-card compact-card">
+          <div class="card-title-row">
+            <h2>Filtro Inteligente IA</h2>
+            <span class="muted">Señal vs. Ruido</span>
+          </div>
+          <div id="triageBreakdown" class="triage-box"></div>
+        </div>
+      </section>
+
+      <!-- TAB 1: PODIUM-STYLE REVIEW INBOX -->
       <section class="tab-panel active" id="tab-reviews">
         <div class="panel-card simulator-card admin-only hidden">
           <div class="panel-head">
             <div>
-              <h2>Simular Nueva Reseña de Google</h2>
-              <p class="muted">Prueba cómo la IA redacta la respuesta y separa fallas reales de quejas por gusto personal.</p>
+              <h2>Simulador de Nueva Reseña (Modo Demo / Prueba)</h2>
+              <p class="muted">Prueba cómo la IA clasifica al instante en español y redacta la respuesta pública.</p>
             </div>
             <div class="preset-row">
               <button class="btn btn-ghost btn-sm" data-preset="dirty">Probar: Limpieza</button>
@@ -82,14 +148,21 @@
           </form>
         </div>
 
-        <div class="filter-bar">
-          <button class="filter-pill active" data-filter="all">Todas</button>
-          <button class="filter-pill" data-filter="actionable">Mejoras Reales</button>
-          <button class="filter-pill" data-filter="noise">Ruido Filtrado</button>
-          <button class="filter-pill" data-filter="praise">Elogios 5★</button>
-        </div>
+        <div class="inbox-shell">
+          <!-- Left List -->
+          <div class="inbox-list-col">
+            <div class="filter-bar">
+              <button class="filter-pill active" data-filter="all">Todas</button>
+              <button class="filter-pill" data-filter="actionable">Mejoras</button>
+              <button class="filter-pill" data-filter="noise">Ruido</button>
+              <button class="filter-pill" data-filter="praise">5★</button>
+            </div>
+            <div id="inboxList" class="inbox-list"></div>
+          </div>
 
-        <div id="reviewsList" class="reviews-list"></div>
+          <!-- Right Inspector -->
+          <div class="inbox-detail-col" id="inboxDetail"></div>
+        </div>
       </section>
 
       <!-- TAB 2: RESUMEN SEMANAL -->
@@ -99,7 +172,7 @@
             <div class="panel-head">
               <div>
                 <h2>Resumen Semanal: ¿Qué Vale la Pena Corregir?</h2>
-                <p class="muted">Solo fallas operativas verificadas—cero pérdida de tiempo con quejas subjetivas.</p>
+                <p class="muted">Solo fallas operativas verificadas—cero tiempo perdido en quejas de gusto personal.</p>
               </div>
               <button class="btn btn-ghost btn-sm" id="copyDigestBtn">Copiar Resumen</button>
             </div>
@@ -110,7 +183,7 @@
             <div class="panel-head">
               <div>
                 <h2>Ruido Filtrado (Gusto Personal)</h2>
-                <p class="muted">Ya respondidas cordialmente en Google y excluidas de tu lista de pendientes.</p>
+                <p class="muted">Ya respondidas cordialmente en Google y excluidas de tu lista de acción.</p>
               </div>
             </div>
             <div id="noiseList" class="stack-list"></div>
@@ -125,7 +198,7 @@
             <div class="panel-head">
               <div>
                 <h2>Tarjeta 5★ para Redes Sociales</h2>
-                <p class="muted">Descarga la imagen lista para Instagram o úsala junto con tus plantillas de Canva Pro.</p>
+                <p class="muted">Descarga la imagen lista para Instagram o úsala con tus plantillas de Canva Pro.</p>
               </div>
             </div>
             <label class="field-label" for="praiseSelect">Elegir Reseña de 5 Estrellas</label>
@@ -143,7 +216,7 @@
             <div class="panel-head">
               <div>
                 <h2>Código QR para Recepción</h2>
-                <p class="muted">Imprímelo en caja para que pacientes felices dejen su reseña de 5 estrellas en 15 segundos.</p>
+                <p class="muted">Imprímelo en caja para captar reseñas de 5 estrellas en 15 segundos.</p>
               </div>
             </div>
             <div class="qr-poster" id="qrPoster">
@@ -162,7 +235,7 @@
         </div>
       </section>
 
-      <!-- TAB 4: AJUSTES -->
+      <!-- TAB 4: AJUSTES (ADMIN) -->
       <section class="tab-panel" id="tab-settings">
         <div class="panel-card settings-card">
           <h2>Configuración de Clínica y Motor IA</h2>
@@ -209,7 +282,7 @@
           </form>
         </div>
       </section>
-    </main>
+    </div>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
