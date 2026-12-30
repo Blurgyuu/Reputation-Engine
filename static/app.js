@@ -1,20 +1,20 @@
-/* Frontend controller for ReputaFlow Clinic Dashboard */
+/* Frontend controller for ReputaFlow Clinic Dashboard (Spanish UI) */
 
 const PRESETS = {
-  wait: {
-    author: "Carlos T.",
-    rating: 2,
-    content: "Love the doctor, but I waited 50 minutes past my scheduled slot and nobody told me there was a delay.",
+  dirty: {
+    author: "Emilio B.",
+    rating: 3,
+    content: "Me gustó el servicio, pero estaba sucio y me sentí incómodo.",
   },
   noise: {
     author: "Isabella N.",
     rating: 3,
-    content: "Service was fine, just wasn't a fan of the lobby playlist and the chairs felt too firm for my taste.",
+    content: "La atención estuvo bien, pero no me gustó la música de espera ni el color de las sillas.",
   },
   praise: {
     author: "Gabriela H.",
     rating: 5,
-    content: "Fastest check-in ever, painless laser facial, and my skin looks incredible three days later!",
+    content: "¡Súper rápido el ingreso, limpieza facial sin dolor y mi piel quedó espectacular!",
   },
 };
 
@@ -41,7 +41,7 @@ async function api(path, options = {}) {
     ...options,
   });
   const data = await res.json();
-  if (!res.ok) throw new Error(data.error || "Request failed");
+  if (!res.ok) throw new Error(data.error || "Error en la solicitud");
   return data;
 }
 
@@ -58,9 +58,20 @@ function stars(n) {
 }
 
 function badgeFor(cat) {
-  if (cat === "actionable") return '<span class="badge badge-actionable">Actionable Issue</span>';
-  if (cat === "noise") return '<span class="badge badge-noise">Noise Filtered (Taste)</span>';
-  return '<span class="badge badge-praise">5-Star Praise</span>';
+  if (cat === "actionable") return '<span class="badge badge-actionable">Mejora Real</span>';
+  if (cat === "noise") return '<span class="badge badge-noise">Ruido Filtrado (Gusto)</span>';
+  return '<span class="badge badge-praise">Elogio 5★</span>';
+}
+
+function renderAdminVisibility() {
+  document.querySelectorAll(".admin-only").forEach((el) => {
+    el.classList.toggle("hidden", !state.isAdmin);
+  });
+  const btn = $("#adminToggleBtn");
+  if (btn) btn.textContent = state.isAdmin ? "Salir de Admin" : "Acceso Admin";
+  if (!state.isAdmin && $("#tab-settings").classList.contains("active")) {
+    document.querySelector('.tab[data-tab="reviews"]').click();
+  }
 }
 
 function applyBrandTheme() {
@@ -73,11 +84,11 @@ function applyBrandTheme() {
   $("#qrUrlLabel").textContent = s.review_url;
 
   const autoBadge = $("#autoReplyBadge");
-  autoBadge.textContent = s.auto_reply ? "Auto-Reply: ON" : "Auto-Reply: Draft Mode";
+  autoBadge.textContent = s.auto_reply ? "Auto-Respuesta: ACTIVA" : "Modo Borrador";
   autoBadge.classList.toggle("active", s.auto_reply);
 
   const engBadge = $("#engineBadge");
-  engBadge.textContent = s.has_gemini_key ? "Engine: Gemini Flash API" : "Engine: $0 Local AI";
+  engBadge.textContent = s.has_gemini_key ? "Motor: Gemini Flash API" : "Motor: IA Local ($0)";
   engBadge.classList.toggle("active", s.has_gemini_key);
 }
 
@@ -85,18 +96,18 @@ function renderKpis() {
   const o = state.overview;
   if (!o) return;
   $("#kpiRating").textContent = `${o.avg_rating} ★`;
-  $("#kpiTotal").textContent = `${o.total_reviews} total reviews`;
+  $("#kpiTotal").textContent = `${o.total_reviews} reseñas totales`;
   $("#kpiResponse").textContent = `${o.response_rate_pct}%`;
   $("#kpiActionable").textContent = o.actionable_count;
   $("#kpiNoise").textContent = `${o.noise_filtered_pct}%`;
-  $("#kpiNoiseSub").textContent = `${o.noise_count} low/mid rants filtered`;
+  $("#kpiNoiseSub").textContent = `${o.noise_count} quejas de gusto filtradas`;
 }
 
 function renderReviews() {
   const list = $("#reviewsList");
   const filtered = state.reviews.filter((r) => state.filter === "all" || r.category === state.filter);
   if (!filtered.length) {
-    list.innerHTML = '<div class="panel-card muted">No reviews in this filter yet.</div>';
+    list.innerHTML = '<div class="panel-card muted">No hay reseñas en este filtro todavía.</div>';
     return;
   }
 
@@ -114,17 +125,17 @@ function renderReviews() {
         </div>
         <p class="review-text">"${escapeHtml(r.content)}"</p>
         <div class="filter-note">
-          <strong>AI Classification (${escapeHtml(r.issue_area)}):</strong> ${escapeHtml(r.filter_reason)}
-          ${r.suggested_fix ? `<br><strong>Suggested Fix:</strong> ${escapeHtml(r.suggested_fix)}` : ""}
+          <strong>Clasificación IA (${escapeHtml(r.issue_area)}):</strong> ${escapeHtml(r.filter_reason)}
+          ${r.suggested_fix ? `<br><strong>Solución Sugerida:</strong> ${escapeHtml(r.suggested_fix)}` : ""}
         </div>
         <div class="reply-box">
           <div class="reply-header">
-            <span>AI Public Reply (${r.reply_status === "posted" ? "Posted to Google" : "Draft — Needs Approval"})</span>
+            <span>Respuesta Pública IA (${r.reply_status === "posted" ? "Publicada en Google" : "Borrador — Por aprobar"})</span>
           </div>
           <textarea class="reply-textarea" id="reply-${r.id}">${escapeHtml(r.ai_reply)}</textarea>
           <div class="btn-row">
             <button class="btn btn-primary btn-sm save-reply-btn" data-id="${r.id}" data-status="posted">
-              ${r.reply_status === "posted" ? "Update Posted Reply" : "Approve &amp; Post Reply"}
+              ${r.reply_status === "posted" ? "Actualizar Respuesta" : "Aprobar y Publicar"}
             </button>
           </div>
         </div>
@@ -140,7 +151,7 @@ function renderOverview() {
 
   const impEl = $("#improvementsList");
   if (!o.improvements.length) {
-    impEl.innerHTML = '<p class="muted">No operational issues flagged this week.</p>';
+    impEl.innerHTML = '<p class="muted">No se detectaron fallas operativas esta semana.</p>';
   } else {
     impEl.innerHTML = o.improvements
       .map(
@@ -148,10 +159,10 @@ function renderOverview() {
         <div class="insight-item">
           <div class="insight-head">
             <span>${escapeHtml(item.issue_area)}</span>
-            <span class="badge badge-actionable">${item.count} review${item.count > 1 ? "s" : ""}</span>
+            <span class="badge badge-actionable">${item.count} reseña${item.count > 1 ? "s" : ""}</span>
           </div>
           <div class="muted">${item.examples.map((e) => `${escapeHtml(e.author)}: ${escapeHtml(e.reason)}`).join(" • ")}</div>
-          <div class="fix-pill">Recommended Fix: ${escapeHtml(item.suggested_fix)}</div>
+          <div class="fix-pill">Solución Recomendada: ${escapeHtml(item.suggested_fix)}</div>
         </div>
       `
       )
@@ -160,7 +171,7 @@ function renderOverview() {
 
   const noiseEl = $("#noiseList");
   if (!o.filtered_noise.length) {
-    noiseEl.innerHTML = '<p class="muted">No personal-taste noise filtered yet.</p>';
+    noiseEl.innerHTML = '<p class="muted">Aún no se ha filtrado ruido por gusto personal.</p>';
   } else {
     noiseEl.innerHTML = o.filtered_noise
       .map(
@@ -168,10 +179,10 @@ function renderOverview() {
         <div class="insight-item noise-item">
           <div class="insight-head">
             <span>${escapeHtml(n.author)} (${n.rating}★)</span>
-            <span class="badge badge-noise">Filtered Out</span>
+            <span class="badge badge-noise">Filtrado</span>
           </div>
           <p class="review-text">"${escapeHtml(n.content)}"</p>
-          <div class="muted">Why ignored: ${escapeHtml(n.filter_reason)}</div>
+          <div class="muted">Motivo del filtro: ${escapeHtml(n.filter_reason)}</div>
         </div>
       `
       )
@@ -187,26 +198,22 @@ function drawSocialCard(review) {
   const W = canvas.width;
   const H = canvas.height;
 
-  // Background gradient
   const grad = ctx.createLinearGradient(0, 0, W, H);
   grad.addColorStop(0, brand);
   grad.addColorStop(1, "#0f172a");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
 
-  // Inner white card
   ctx.fillStyle = "#ffffff";
   ctx.beginPath();
   ctx.roundRect(56, 72, W - 112, H - 144, 28);
   ctx.fill();
 
-  // Top stars
   ctx.fillStyle = "#f59e0b";
   ctx.font = "bold 42px -apple-system, BlinkMacSystemFont, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText("★ ★ ★ ★ ★", W / 2, 162);
 
-  // Quote text wrapped
   ctx.fillStyle = "#0f172a";
   ctx.font = "600 30px -apple-system, BlinkMacSystemFont, sans-serif";
   const words = `"${review.content}"`.split(" ");
@@ -228,10 +235,9 @@ function drawSocialCard(review) {
     ctx.fillText(l, W / 2, startY + idx * 44);
   });
 
-  // Author & clinic footer
   ctx.fillStyle = brand;
   ctx.font = "bold 24px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillText(`— ${review.author}, Verified Patient`, W / 2, H - 165);
+  ctx.fillText(`— ${review.author}, Paciente Verificado`, W / 2, H - 165);
 
   ctx.fillStyle = "#64748b";
   ctx.font = "600 20px -apple-system, BlinkMacSystemFont, sans-serif";
@@ -262,18 +268,7 @@ function renderSettingsForm() {
   $("#setColor").value = s.brand_color;
   $("#setReviewUrl").value = s.review_url;
   $("#setAutoReply").checked = s.auto_reply;
-  $("#keyStatus").textContent = s.has_gemini_key ? `(Saved: ${s.gemini_api_key_masked})` : "(Using $0 local mode)";
-}
-
-function renderAdminVisibility() {
-  document.querySelectorAll(".admin-only").forEach((el) => {
-    el.classList.toggle("hidden", !state.isAdmin);
-  });
-  const btn = $("#adminToggleBtn");
-  if (btn) btn.textContent = state.isAdmin ? "Exit Admin" : "Admin Login";
-  if (!state.isAdmin && $("#tab-settings").classList.contains("active")) {
-    document.querySelector('.tab[data-tab="reviews"]').click();
-  }
+  $("#keyStatus").textContent = s.has_gemini_key ? `(Guardada: ${s.gemini_api_key_masked})` : "(Usando motor local $0)";
 }
 
 function renderAll() {
@@ -294,7 +289,6 @@ async function loadDashboard() {
   renderAll();
 }
 
-// Event Wiring
 document.querySelectorAll(".tab").forEach((btn) => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
@@ -326,7 +320,7 @@ $("#simForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const submitBtn = $("#simSubmit");
   submitBtn.disabled = true;
-  submitBtn.textContent = "Analyzing...";
+  submitBtn.textContent = "Analizando...";
   try {
     const res = await api("/api/reviews", {
       method: "POST",
@@ -340,12 +334,12 @@ $("#simForm").addEventListener("submit", async (e) => {
     state.overview = res.overview;
     $("#simForm").reset();
     renderAll();
-    showToast(`Analyzed via ${res.engine_used}: ${res.review.category.toUpperCase()}`);
+    showToast(`Analizado (${res.engine_used}): ${res.review.issue_area}`);
   } catch (err) {
     showToast(err.message);
   } finally {
     submitBtn.disabled = false;
-    submitBtn.textContent = "Analyze & Draft Reply";
+    submitBtn.textContent = "Analizar y Responder";
   }
 });
 
@@ -362,7 +356,7 @@ $("#reviewsList").addEventListener("click", async (e) => {
     state.reviews = state.reviews.map((r) => (r.id === id ? res.review : r));
     state.overview = res.overview;
     renderAll();
-    showToast("Reply saved and marked posted!");
+    showToast("¡Respuesta guardada y marcada como publicada!");
   } catch (err) {
     showToast(err.message);
   }
@@ -375,39 +369,39 @@ $("#praiseSelect").addEventListener("change", (e) => {
 
 $("#downloadCardBtn").addEventListener("click", () => {
   const link = document.createElement("a");
-  link.download = "5-star-review-card.png";
+  link.download = "resena-5-estrellas.png";
   link.href = $("#socialCanvas").toDataURL("image/png");
   link.click();
-  showToast("Downloaded 5-star social graphic!");
+  showToast("¡Imagen 5★ descargada!");
 });
 
 $("#copyCaptionBtn").addEventListener("click", async () => {
   const rev = state.reviews.find((r) => r.id === Number($("#praiseSelect").value));
   if (!rev) return;
-  const caption = `"${rev.content}" — ${rev.author} ⭐⭐⭐⭐⭐\n\nThank you for trusting ${state.settings.clinic_name}! Book your next visit via the link in bio. ${state.settings.clinic_handle}`;
+  const caption = `"${rev.content}" — ${rev.author} ⭐⭐⭐⭐⭐\n\n¡Gracias por confiar en ${state.settings.clinic_name}! Agenda tu cita por el enlace en nuestra bio. ${state.settings.clinic_handle}`;
   await navigator.clipboard.writeText(caption);
-  showToast("Copied Instagram/Facebook caption!");
+  showToast("¡Texto copiado para Instagram/Facebook!");
 });
 
 $("#downloadQrBtn").addEventListener("click", () => {
   const link = document.createElement("a");
-  link.download = "google-review-qr.png";
+  link.download = "codigo-qr-resenas.png";
   link.href = $("#qrCanvas").toDataURL("image/png");
   link.click();
-  showToast("Downloaded Google Review QR code!");
+  showToast("¡Código QR descargado!");
 });
 
 $("#copyDigestBtn").addEventListener("click", async () => {
   const o = state.overview;
   const lines = [
-    `${state.settings.clinic_name} — Weekly Reputation Overview`,
-    `Avg Rating: ${o.avg_rating}★ | Auto-Response: ${o.response_rate_pct}% | Noise Filtered: ${o.noise_filtered_pct}%`,
+    `${state.settings.clinic_name} — Resumen Semanal de Reputación`,
+    `Promedio: ${o.avg_rating}★ | Respuesta Auto: ${o.response_rate_pct}% | Ruido Filtrado: ${o.noise_filtered_pct}%`,
     "",
-    "WHAT'S WORTH FIXING:",
+    "QUÉ VALE LA PENA CORREGIR:",
     ...o.improvements.map((i) => `- ${i.issue_area} (${i.count}x): ${i.suggested_fix}`),
   ];
   await navigator.clipboard.writeText(lines.join("\n"));
-  showToast("Copied weekly owner digest!");
+  showToast("¡Resumen semanal copiado!");
 });
 
 $("#settingsForm").addEventListener("submit", async (e) => {
@@ -428,7 +422,7 @@ $("#settingsForm").addEventListener("submit", async (e) => {
     state.settings = res.settings;
     $("#setGeminiKey").value = "";
     renderAll();
-    showToast("Settings saved!");
+    showToast("¡Configuración guardada!");
   } catch (err) {
     showToast(err.message);
   }
@@ -441,7 +435,7 @@ $("#clearKeyBtn").addEventListener("click", async () => {
   });
   state.settings = res.settings;
   renderAll();
-  showToast("API key cleared — using $0 local AI engine.");
+  showToast("Clave API borrada — usando motor local gratis ($0).");
 });
 
 $("#adminToggleBtn").addEventListener("click", async () => {
@@ -449,17 +443,17 @@ $("#adminToggleBtn").addEventListener("click", async () => {
     state.isAdmin = false;
     sessionStorage.removeItem("reputaflow_admin");
     renderAdminVisibility();
-    showToast("Client view active (Settings hidden).");
+    showToast("Vista de cliente activa (Ajustes ocultos).");
     return;
   }
-  const pin = window.prompt("Enter Admin PIN (default: 1234):");
+  const pin = window.prompt("Ingresa el PIN de Admin (por defecto: 1234):");
   if (!pin) return;
   try {
     await api("/api/admin/verify", { method: "POST", body: JSON.stringify({ pin }) });
     state.isAdmin = true;
     sessionStorage.setItem("reputaflow_admin", "1");
     renderAdminVisibility();
-    showToast("Admin mode unlocked.");
+    showToast("Modo Admin activado.");
   } catch (err) {
     showToast(err.message);
   }

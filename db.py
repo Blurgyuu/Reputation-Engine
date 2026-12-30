@@ -1,6 +1,5 @@
-"""SQLite database layer and seed data for the Local Reputation Engine."""
+"""SQLite database layer and seed data for the Local Reputation Engine (Colombia / Spanish)."""
 
-import json
 import os
 import sqlite3
 from datetime import datetime, timedelta
@@ -37,7 +36,7 @@ def init_db() -> None:
                 content TEXT NOT NULL,
                 created_at TEXT NOT NULL,
                 category TEXT NOT NULL,         -- 'actionable', 'noise', 'praise'
-                issue_area TEXT NOT NULL,       -- e.g. 'Wait Time', 'Communication', 'Personal Taste', 'Service Praise'
+                issue_area TEXT NOT NULL,
                 filter_reason TEXT NOT NULL,
                 suggested_fix TEXT NOT NULL,
                 ai_reply TEXT NOT NULL,
@@ -55,8 +54,8 @@ def init_db() -> None:
                 """,
                 (
                     "Lumina MedSpa & Dental",
-                    "@luminamedspa",
-                    "Warm & Professional",
+                    "@luminamedspa.co",
+                    "Cálido y Profesional",
                     "#0f766e",
                     "https://g.page/r/luminamedspa/review",
                 ),
@@ -69,85 +68,85 @@ def init_db() -> None:
                 (
                     "Camila R.",
                     5,
-                    "Dr. Morales was so gentle during my whitening session and explained every step. Zero pain and amazing results!",
+                    "La Dra. Morales fue súper delicada durante mi blanqueamiento y me explicó cada paso. ¡Cero dolor y resultados increíbles!",
                     (now - timedelta(days=1, hours=3)).strftime("%Y-%m-%d %H:%M"),
                     "praise",
-                    "Service Praise",
-                    "5-star positive feedback — queued for social media graphic.",
+                    "Elogio del Servicio",
+                    "Reseña positiva de 5 estrellas — lista para publicar en redes sociales.",
                     "",
-                    "Thank you so much, Camila! We're thrilled you had a comfortable, pain-free whitening experience with Dr. Morales. We look forward to seeing your bright smile again soon!",
+                    "¡Muchas gracias, Camila! Nos alegra muchísimo saber que tuviste una experiencia cómoda y sin dolor con la Dra. Morales. ¡Te esperamos pronto!",
                     "posted",
                 ),
                 (
                     "Daniel M.",
                     2,
-                    "The treatment itself was fine, but I waited 45 minutes past my 3:00 PM appointment with no update from the front desk.",
+                    "El tratamiento estuvo bien, pero esperé 45 minutos después de mi cita de las 3:00 PM sin que recepción me avisara nada.",
                     (now - timedelta(days=2, hours=5)).strftime("%Y-%m-%d %H:%M"),
                     "actionable",
-                    "Wait Time",
-                    "Operational bottleneck: 45-minute delay without front-desk communication.",
-                    "Send an automated WhatsApp/SMS update if the provider runs >10 minutes behind schedule.",
-                    "Hi Daniel, thank you for sharing this honest feedback. Waiting 45 minutes without an update is not the standard we aim for. We're updating our front-desk check-in alerts so patients are notified immediately if a schedule runs behind. Please reach out so we can make your next visit seamless.",
+                    "Tiempo de Espera",
+                    "Cuello de botella operativo: retraso de 45 minutos sin aviso al paciente.",
+                    "Enviar un mensaje automático por WhatsApp si la agenda lleva más de 10 minutos de retraso.",
+                    "Hola Daniel, gracias por tu comentario honesto. Esperar 45 minutos sin recibir aviso no es el estándar que manejamos. Ya estamos ajustando nuestras alertas en recepción para avisar por WhatsApp ante cualquier retraso.",
                     "posted",
                 ),
                 (
-                    "Sofia V.",
+                    "Sofía V.",
                     3,
-                    "Clean place, just didn't love the lavender scent in the lobby and the waiting room chairs weren't really my style.",
+                    "El lugar es limpio, solo que no me encantó el aroma a lavanda de la entrada y las sillas de espera no son de mi estilo.",
                     (now - timedelta(days=2, hours=9)).strftime("%Y-%m-%d %H:%M"),
                     "noise",
-                    "Personal Taste",
-                    "Subjective aesthetic preference (scent/chair style); no service or clinical defect.",
+                    "Gusto Personal",
+                    "Preferencia estética subjetiva (aroma/sillas); no hay falla clínica ni operativa.",
                     "",
-                    "Hi Sofia, thank you for visiting Lumina MedSpa & Dental and noting that our clinic was clean! We appreciate you sharing your preferences and hope to welcome you back soon.",
+                    "Hola Sofía, gracias por visitar Lumina MedSpa & Dental y destacar la limpieza de nuestras instalaciones. Agradecemos tus comentarios y esperamos verte pronto.",
                     "posted",
                 ),
                 (
-                    "Andres G.",
+                    "Andrés G.",
                     5,
-                    "Best facial and skin consultation in town. Booked online in 2 minutes and walked out glowing.",
+                    "La mejor limpieza facial y valoración de la ciudad. Agendé en línea en 2 minutos y salí con la piel radiante.",
                     (now - timedelta(days=3, hours=2)).strftime("%Y-%m-%d %H:%M"),
                     "praise",
-                    "Service Praise",
-                    "5-star positive feedback — queued for social media graphic.",
+                    "Elogio del Servicio",
+                    "Reseña positiva de 5 estrellas — lista para publicar en redes sociales.",
                     "",
-                    "Thank you, Andres! We love hearing how easy the online booking was and that your skin is glowing. See you at your next treatment!",
+                    "¡Gracias, Andrés! Qué alegría saber que agendar en línea te resultó tan fácil y que saliste feliz con tu piel. ¡Nos vemos en tu próxima sesión!",
                     "posted",
                 ),
                 (
                     "Laura P.",
                     2,
-                    "Nobody sent my post-care instructions or invoice receipt after I left, so I had to call twice the next morning.",
+                    "Nadie me envió las instrucciones de cuidado posterior ni mi factura al salir, y me tocó llamar dos veces al día siguiente.",
                     (now - timedelta(days=4, hours=4)).strftime("%Y-%m-%d %H:%M"),
                     "actionable",
-                    "Post-Visit Comms",
-                    "Process gap: missing automated post-care guide and receipt delivery.",
-                    "Trigger an automatic post-care PDF + receipt email/WhatsApp right at checkout.",
-                    "Hi Laura, we sincerely apologize for the missing post-care instructions and receipt—you shouldn't have to call twice for those. We're automating checkout follow-ups this week so every patient receives them before leaving the building.",
+                    "Seguimiento Post-Cita",
+                    "Falla de proceso: faltó envío automático de cuidados post-cita y factura.",
+                    "Activar envío automático de PDF de cuidados y factura por WhatsApp/correo al cerrar la cita.",
+                    "Hola Laura, te pedimos mil disculpas por no enviarte tus indicaciones y factura al salir. Esta semana estamos automatizando el envío al cierre de cada consulta para que nunca tengas que volver a llamar.",
                     "posted",
                 ),
                 (
                     "Mateo L.",
                     3,
-                    "Prices are higher than the discount Groupon place down the street, even though the staff was polite.",
+                    "Los precios son más altos que en el sitio de cupones de la esquina, aunque la atención del equipo fue amable.",
                     (now - timedelta(days=5, hours=6)).strftime("%Y-%m-%d %H:%M"),
                     "noise",
-                    "Personal Taste",
-                    "Price-sensitivity comparison to discount competitors; staff service rated polite.",
+                    "Gusto Personal",
+                    "Sensibilidad de precio frente a sitios de descuento; la atención fue calificada como amable.",
                     "",
-                    "Thank you for visiting us, Mateo, and for the kind words about our team! We invest in medical-grade technology and specialist care to ensure safe, lasting results. Feel free to ask about our seasonal packages anytime.",
+                    "Gracias por visitarnos, Mateo, y por destacar la amabilidad de nuestro equipo. Trabajamos con insumos médicos certificados y especialistas para garantizar resultados seguros. ¡Pregunta por nuestros paquetes cuando gustes!",
                     "posted",
                 ),
                 (
                     "Valentina C.",
                     5,
-                    "Super punctual, spotless rooms, and the care team checked on me the next day. Worth every penny!",
+                    "Súper puntuales, consultorios impecables y al día siguiente me escribieron para saber cómo seguía. ¡Vale cada peso!",
                     (now - timedelta(days=6, hours=1)).strftime("%Y-%m-%d %H:%M"),
                     "praise",
-                    "Service Praise",
-                    "5-star positive feedback — queued for social media graphic.",
+                    "Elogio del Servicio",
+                    "Reseña positiva de 5 estrellas — lista para publicar en redes sociales.",
                     "",
-                    "Valentina, thank you for such a thoughtful review! Our team takes pride in spotless care and next-day check-ins. We appreciate you!",
+                    "Valentina, ¡mil gracias por un comentario tan especial! Nuestro equipo cuida cada detalle de puntualidad, higiene y seguimiento. ¡Un abrazo!",
                     "posted",
                 ),
             ]
@@ -165,7 +164,6 @@ def get_settings() -> dict:
         row = conn.execute("SELECT * FROM settings WHERE id = 1").fetchone()
         data = dict(row)
         data["auto_reply"] = bool(data["auto_reply"])
-        # Mask API key when sending to frontend, keep indicator
         key = data.get("gemini_api_key", "")
         data["has_gemini_key"] = bool(key.strip())
         data["gemini_api_key_masked"] = (
@@ -263,7 +261,6 @@ def get_weekly_overview() -> dict:
     noise = [r for r in reviews if r["category"] == "noise"]
     praise = [r for r in reviews if r["category"] == "praise"]
 
-    # Group actionable improvements by issue_area
     grouped: dict[str, dict] = {}
     for item in actionable:
         area = item["issue_area"]
